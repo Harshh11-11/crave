@@ -1,103 +1,120 @@
-import Image from "next/image";
+"use client";
+import Link from "next/link";
+import { useState, useEffect } from "react";
+import { useCart } from "./CartContext";
 
-export default function Home() {
+const imageCount = 8;
+
+async function getRestaurants() {
+  const res = await fetch(
+    'https://script.google.com/macros/s/AKfycbw2zki4a25rABlkctVV4s5davYM3YHIc73R1Gw0G4NFhfTEtbkB1yjUzwd6LgjdX28a/exec',
+    { cache: 'no-store' }
+  );
+  return res.json();
+}
+
+export default function HomePage() {
+  const [restaurants, setRestaurants] = useState([]);
+  const [search, setSearch] = useState("");
+  const [filtered, setFiltered] = useState([]);
+  const { cart } = useCart();
+
+  useEffect(() => {
+    getRestaurants().then(setRestaurants);
+  }, []);
+
+  useEffect(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) {
+      setFiltered(restaurants);
+      return;
+    }
+    setFiltered(
+      restaurants.filter((r) => {
+        if (r.Name.toLowerCase().includes(q)) return true;
+        const menu = JSON.parse(r.Menu);
+        return menu.some((item) => item.name.toLowerCase().includes(q));
+      })
+    );
+  }, [search, restaurants]);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="max-w-7xl mx-auto px-4 py-8">
+      <div className="flex flex-col items-center mb-8">
+        <div className="relative w-fit">
+          <h1
+            className="text-5xl font-extrabold tracking-widest text-white mb-2 select-none font-pacifico relative z-10"
+            style={{ fontFamily: 'var(--font-pacifico), cursive' }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            CRAVE
+            <span className="block h-1 w-16 bg-red-500 rounded-full mt-2 mx-auto"></span>
+          </h1>
+          {/* Animated moving light effect */}
+          <span className="absolute inset-0 z-0 pointer-events-none animate-light-move rounded-2xl" style={{
+            background: 'linear-gradient(120deg, rgba(239,68,68,0.15) 20%, rgba(255,255,255,0.08) 50%, rgba(239,68,68,0.15) 80%)',
+            filter: 'blur(8px)',
+          }}></span>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+        <div className="flex justify-end items-center w-full max-w-4xl mt-2">
+          <Link href="/cart" className="relative group">
+            <span className="text-2xl">🛒</span>
+            {cart.length > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-2 py-0.5 group-hover:scale-110 transition-transform">
+                {cart.reduce((sum, item) => sum + item.quantity, 0)}
+              </span>
+            )}
+          </Link>
+        </div>
+      </div>
+      <div className="mb-8 flex justify-center">
+        <input
+          type="text"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Search for restaurants or dishes..."
+          className="w-full max-w-xl px-4 py-2 rounded-lg border border-zinc-700 bg-zinc-900 text-white focus:outline-none focus:border-red-500 placeholder-zinc-400"
+        />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+        {filtered.map((r, idx) => (
+          <Link key={r.ID} href={`/restaurant/${r.ID}`} className="block">
+            <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-lg hover:shadow-2xl transition-shadow border border-zinc-200 dark:border-red-500 overflow-hidden flex flex-col h-full">
+              <img
+                src={`/food${(idx % imageCount) + 1}.jpg`}
+                alt={r.Name}
+                className="w-full h-40 object-cover"
+              />
+              <div className="p-4 flex-1 flex flex-col">
+                <h2 className="text-xl font-semibold mb-1 truncate text-white">{r.Name}</h2>
+                <p className="text-zinc-400 text-sm mb-2">Category: {r.Category}</p>
+                <p className="text-yellow-500 font-medium mb-2">★ {r.Rating}</p>
+                <h4 className="font-semibold mb-1 text-white">Menu:</h4>
+                <ul className="text-sm text-zinc-300 mb-2 space-y-1">
+                  {JSON.parse(r.Menu).map((item, i) => (
+                    <li key={i}>
+                      {item.name} - ₹{item.price}
+                    </li>
+                  ))}
+                </ul>
+                <span className="mt-auto text-red-500 font-medium hover:underline">View Details →</span>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+      {filtered.length === 0 && (
+        <div className="text-center text-zinc-400 mt-12 text-lg">No results found.</div>
+      )}
+      <style jsx global>{`
+        @keyframes light-move {
+          0% { background-position: 0% 50%; }
+          100% { background-position: 100% 50%; }
+        }
+        .animate-light-move {
+          animation: light-move 3s linear infinite;
+          background-size: 200% 200%;
+        }
+      `}</style>
+    </main>
   );
 }
